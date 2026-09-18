@@ -1,4 +1,3 @@
--- credits: RICK/YUKI
 local MarketplaceService = game:GetService("MarketplaceService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -10,29 +9,29 @@ local Player = Players.LocalPlayer
 local PlayerMouse = Player:GetMouse()
 
 local redzlib = {
-Themes = {
-    Slayer = {
-        ["Color Hub 1"] = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(0, 0, 0)),
-            ColorSequenceKeypoint.new(0.50, Color3.fromRGB(20, 0, 30)),
-            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(0, 0, 0))
-        }),
-        ["Color Hub 2"] = Color3.fromRGB(0, 0, 0),
-        ["Color Stroke"] = Color3.fromRGB(150, 0, 255),
-        ["Color Theme"] = Color3.fromRGB(180, 0, 255),
-        ["Color Text"] = Color3.fromRGB(255, 255, 255),
-        ["Color Dark Text"] = Color3.fromRGB(150, 100, 200)
+    Themes = {
+        Slayer = {
+            ["Color Hub 1"] = ColorSequence.new({
+                ColorSequenceKeypoint.new(0.00, Color3.fromRGB(0, 0, 0)),
+                ColorSequenceKeypoint.new(0.50, Color3.fromRGB(20, 0, 30)),
+                ColorSequenceKeypoint.new(1.00, Color3.fromRGB(0, 0, 0))
+            }),
+            ["Color Hub 2"] = Color3.fromRGB(0, 0, 0),
+            ["Color Stroke"] = Color3.fromRGB(150, 0, 255),
+            ["Color Theme"] = Color3.fromRGB(180, 0, 255),
+            ["Color Text"] = Color3.fromRGB(255, 255, 255),
+            ["Color Dark Text"] = Color3.fromRGB(150, 100, 200)
+        },
     },
-}, 
-
     Info = {
         Version = "1.2.0"
     },
     Save = {
-    UISize = {550, 400},
-    TabSize = 150,
-    Theme = "Slayer" 
- },
+        UISize = {550, 400},
+        TabSize = 150,
+        Theme = "Slayer",
+        UIScale = "Medium"
+    },
     Settings = {},
     Connection = {},
     Instances = {},
@@ -42,7 +41,7 @@ Themes = {
     Tabs = {},
     Icons = (function()
         return {
-          ["accessibility"] = "rbxassetid://10709751939",
+            ["accessibility"] = "rbxassetid://10709751939",
             ["activity"] = "rbxassetid://10709752035",
             ["airvent"] = "rbxassetid://10709752131",
             ["airplay"] = "rbxassetid://10709752254",
@@ -865,7 +864,8 @@ Themes = {
 }
 
 local ViewportSize = workspace.CurrentCamera.ViewportSize
-local UIScale = ViewportSize.Y / 450
+local BaseUIScale = ViewportSize.Y / 450
+local UIScale = BaseUIScale
 
 local Settings = redzlib.Settings
 local Flags = redzlib.Flags
@@ -878,16 +878,16 @@ local SetProps, SetChildren, InsertTheme, Create do
         })
         return Instance
     end
-    
+
     SetChildren = function(Instance, Children)
         if Children then
-            table.foreach(Children, function(_,Child)
+            table.foreach(Children, function(_, Child)
                 Child.Parent = Instance
             end)
         end
         return Instance
     end
-    
+
     SetProps = function(Instance, Props)
         if Props then
             table.foreach(Props, function(prop, value)
@@ -896,13 +896,13 @@ local SetProps, SetChildren, InsertTheme, Create do
         end
         return Instance
     end
-    
+
     Create = function(...)
         local args = {...}
         if type(args) ~= "table" then return end
         local new = Instance.new(args[1])
         local Children = {}
-        
+
         if type(args[2]) == "table" then
             SetProps(new, args[2])
             SetChildren(new, args[3])
@@ -915,19 +915,20 @@ local SetProps, SetChildren, InsertTheme, Create do
         end
         return new
     end
-    
+
     local function Save(file)
         if readfile and isfile and isfile(file) then
             local decode = HttpService:JSONDecode(readfile(file))
-            
+
             if type(decode) == "table" then
                 if rawget(decode, "UISize") then redzlib.Save["UISize"] = decode["UISize"] end
                 if rawget(decode, "TabSize") then redzlib.Save["TabSize"] = decode["TabSize"] end
                 if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then redzlib.Save["Theme"] = decode["Theme"] end
+                if rawget(decode, "UIScale") then redzlib.Save["UIScale"] = decode["UIScale"] end
             end
         end
     end
-    
+
     pcall(Save, "Slayer library V1.json")
 end
 
@@ -938,19 +939,19 @@ local Funcs = {} do
         end
         return func
     end
-    
+
     function Funcs:FireCallback(tab, ...)
-        for _,v in ipairs(tab) do
+        for _, v in ipairs(tab) do
             if type(v) == "function" then
                 task.spawn(v, ...)
             end
         end
     end
-    
+
     function Funcs:ToggleVisible(Obj, Bool)
         Obj.Visible = Bool ~= nil and Bool or Obj.Visible
     end
-    
+
     function Funcs:ToggleParent(Obj, Parent)
         if Bool ~= nil then
             Obj.Parent = Bool
@@ -958,29 +959,29 @@ local Funcs = {} do
             Obj.Parent = not Obj.Parent and Parent
         end
     end
-    
+
     function Funcs:GetConnectionFunctions(ConnectedFuncs, func)
         local Connected = { Function = func, Connected = true }
-        
+
         function Connected:Disconnect()
             if self.Connected then
                 table.remove(ConnectedFuncs, table.find(ConnectedFuncs, self.Function))
                 self.Connected = false
             end
         end
-        
+
         function Connected:Fire(...)
             if self.Connected then
                 task.spawn(self.Function, ...)
             end
         end
-        
+
         return Connected
     end
-    
+
     function Funcs:GetCallback(Configs, index)
-        local func = Configs[index] or Configs.Callback or function()end
-        
+        local func = Configs[index] or Configs.Callback or function() end
+
         if type(func) == "table" then
             return ({function(Value) func[1][func[2]] = Value end})
         end
@@ -991,43 +992,44 @@ end
 local Connections, Connection = {}, redzlib.Connection do
     local function NewConnectionList(List)
         if type(List) ~= "table" then return end
-        
-        for _,CoName in ipairs(List) do
+
+        for _, CoName in ipairs(List) do
             local ConnectedFuncs, Connect = {}, {}
             Connection[CoName] = Connect
             Connections[CoName] = ConnectedFuncs
             Connect.Name = CoName
-            
+
             function Connect:Connect(func)
                 if type(func) == "function" then
                     table.insert(ConnectedFuncs, func)
                     return Funcs:GetConnectionFunctions(ConnectedFuncs, func)
                 end
             end
-            
+
             function Connect:Once(func)
                 if type(func) == "function" then
                     local Connected;
-                    
-                    local _NFunc;_NFunc = function(...)
+
+                    local _NFunc;
+                    _NFunc = function(...)
                         task.spawn(func, ...)
                         Connected:Disconnect()
                     end
-                    
+
                     Connected = Funcs:GetConnectionFunctions(ConnectedFuncs, _NFunc)
                     return Connected
                 end
             end
         end
     end
-    
+
     function Connection:FireConnection(CoName, ...)
         local Connection = type(CoName) == "string" and Connections[CoName] or Connections[CoName.Name]
-        for _,Func in pairs(Connection) do
+        for _, Func in pairs(Connection) do
             task.spawn(Func, ...)
         end
     end
-    
+
     NewConnectionList({"FlagsChanged", "ThemeChanged", "FileSaved", "ThemeChanging", "OptionAdded"})
 end
 
@@ -1035,28 +1037,28 @@ local GetFlag, SetFlag, CheckFlag do
     CheckFlag = function(Name)
         return type(Name) == "string" and Flags[Name] ~= nil
     end
-    
+
     GetFlag = function(Name)
         return type(Name) == "string" and Flags[Name]
     end
-    
+
     SetFlag = function(Flag, Value)
         if Flag and (Value ~= Flags[Flag] or type(Value) == "table") then
             Flags[Flag] = Value
             Connection:FireConnection("FlagsChanged", Flag, Value)
         end
     end
-    
+
     local db
     Connection.FlagsChanged:Connect(function(Flag, Value)
         local ScriptFile = Settings.ScriptFile
         if not db and ScriptFile and writefile then
-            db=true;task.wait(0.1);db=false
-            
+            db = true; task.wait(0.1); db = false
+
             local Success, Encoded = pcall(function()
                 return HttpService:JSONEncode(Flags)
             end)
-            
+
             if Success then
                 local Success = pcall(writefile, ScriptFile, Encoded)
                 if Success then
@@ -1127,7 +1129,7 @@ local function CreateTween(Configs)
     local Time = Configs[4] or Configs.Time or 0.5
     local TweenWait = Configs[5] or Configs.wait or false
     local TweenInfo = TweenInfo.new(Time, Enum.EasingStyle.Quint)
-    
+
     local Tween = TweenService:Create(Instance, TweenInfo, {[Prop] = NewVal})
     Tween:Play()
     if TweenWait then
@@ -1142,24 +1144,24 @@ local function MakeDrag(Instance)
             Active = true,
             AutoButtonColor = false
         })
-        
+
         local DragStart, StartPos, InputOn
-        
+
         local function Update(Input)
             local delta = Input.Position - DragStart
             local Position = UDim2.new(StartPos.X.Scale, StartPos.X.Offset + delta.X / UIScale, StartPos.Y.Scale, StartPos.Y.Offset + delta.Y / UIScale)
             CreateTween({Instance, "Position", Position, 0.35})
         end
-        
+
         Instance.MouseButton1Down:Connect(function()
             InputOn = true
         end)
-        
+
         Instance.InputBegan:Connect(function(Input)
             if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
                 StartPos = Instance.Position
                 DragStart = Input.Position
-                
+
                 while UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) do RunService.Heartbeat:Wait()
                     if InputOn then
                         Update(Input)
@@ -1173,7 +1175,7 @@ local function MakeDrag(Instance)
 end
 
 local function VerifyTheme(Theme)
-    for name,_ in pairs(redzlib.Themes) do
+    for name, _ in pairs(redzlib.Themes) do
         if name == Theme then
             return true
         end
@@ -1224,12 +1226,12 @@ AddEle("Button", function(parent, props, ...)
         AutoButtonColor = false,
         BackgroundTransparency = 0.4
     }), props), "Frame")
-    
+
     Make("Stroke", New, {
         Color = Theme["Color Stroke"]
     })
     Make("Corner", New, UDim.new(0, 25))
-    
+
     New.MouseEnter:Connect(function()
         New.BackgroundTransparency = 0.2
     end)
@@ -1265,7 +1267,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
         Text = "",
         RichText = true
     }), "Text")
-    
+
     local DescL = InsertTheme(Create("TextLabel", {
         Font = Enum.Font.Gotham,
         TextColor3 = Theme["Color Dark Text"],
@@ -1285,7 +1287,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
         AutomaticSize = "Y",
         Name = "Option"
     })
-    
+
     LabelHolder = Create("Frame", Frame, {
         AutomaticSize = "Y",
         BackgroundTransparency = 1,
@@ -1305,7 +1307,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
         TitleL,
         DescL,
     })
-    
+
     local Label = {}
     function Label:SetTitle(NewTitle)
         if type(NewTitle) == "string" and NewTitle:gsub(" ", ""):len() > 0 then
@@ -1325,7 +1327,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
             LabelHolder.AnchorPoint = Vector2.new(0, 0.5)
         end
     end
-    
+
     Label:SetTitle(Title)
     Label:SetDesc(Description)
     return Frame, Label
@@ -1350,14 +1352,14 @@ function redzlib:GetIcon(index)
     if type(index) ~= "string" or index:find("rbxassetid://") or #index == 0 then
         return index
     end
-    
+
     local firstMatch = nil
     index = string.lower(index):gsub("lucide", ""):gsub("-", "")
-    
+
     if self.Icons[index] then
-      return self.Icons[index]
+        return self.Icons[index]
     end
-    
+
     for Name, Icon in self.Icons do
         if Name == index then
             return Icon
@@ -1365,19 +1367,19 @@ function redzlib:GetIcon(index)
             firstMatch = Icon
         end
     end
-    
+
     return firstMatch or index
 end
 
 function redzlib:SetTheme(NewTheme)
     if not VerifyTheme(NewTheme) then return end
-    
+
     redzlib.Save.Theme = NewTheme
     SaveJson("Slayer library V1.json", redzlib.Save)
     Theme = redzlib.Themes[NewTheme]
-    
+
     Connection:FireConnection("ThemeChanged", NewTheme)
-    table.foreach(redzlib.Instances, function(_,Val)
+    table.foreach(redzlib.Instances, function(_, Val)
         if Val.Type == "Gradient" then
             Val.Instance.Color = Theme["Color Hub 1"]
         elseif Val.Type == "Frame" then
@@ -1398,33 +1400,34 @@ end
 
 function redzlib:SetScale(NewScale)
     NewScale = ViewportSize.Y / math.clamp(NewScale, 300, 2000)
-    UIScale, ScreenGui.Scale.Scale = NewScale, NewScale
+    BaseUIScale, ScreenGui.Scale.Scale = NewScale, NewScale
+    UIScale = NewScale
 end
 
 function redzlib:MakeWindow(Configs)
     local WTitle = Configs[1] or Configs.Name or Configs.Title or "Slayer Hub V1"
     local WMiniText = Configs[2] or Configs.SubTitle or "Slayer Edition"
-    
+
     Settings.ScriptFile = Configs[3] or Configs.SaveFolder or false
-    
+
     local function LoadFile()
         local File = Settings.ScriptFile
         if type(File) ~= "string" then return end
         if not readfile or not isfile then return end
         local s, r = pcall(isfile, File)
-        
+
         if s and r then
             local s, _Flags = pcall(readfile, File)
-            
+
             if s and type(_Flags) == "string" then
-                local s,r = pcall(function() return HttpService:JSONDecode(_Flags) end)
+                local s, r = pcall(function() return HttpService:JSONDecode(_Flags) end)
                 Flags = s and r or {}
             end
         end
-    end;LoadFile()
-    
+    end; LoadFile()
+
     local UISizeX, UISizeY = unpack(redzlib.Save.UISize)
-    
+
     local MainFrame = InsertTheme(Create("ImageButton", ScreenGui, {
         Size = UDim2.fromOffset(UISizeX, UISizeY),
         Position = UDim2.new(0.5, -UISizeX/2, 0.5, -UISizeY/2),
@@ -1469,7 +1472,7 @@ function redzlib:MakeWindow(Configs)
         BackgroundTransparency = 1,
         Name = "Top Bar"
     })
-    
+
     local Title = InsertTheme(Create("TextLabel", TopBar, {
         Position = UDim2.new(0, 15, 0.5),
         AnchorPoint = Vector2.new(0, 0.5),
@@ -1499,7 +1502,7 @@ function redzlib:MakeWindow(Configs)
             Name = "SubTitle"
         }), "DarkText")
     }), "Text")
-    
+
     local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
         Size = UDim2.new(0, redzlib.Save.TabSize, 1, -TopBar.Size.Y.Offset),
         ScrollBarImageColor3 = Theme["Color Theme"],
@@ -1523,7 +1526,7 @@ function redzlib:MakeWindow(Configs)
             Padding = UDim.new(0, 5)
         })
     }), "ScrollBar")
-    
+
     local Containers = Create("Frame", Components, {
         Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset),
         AnchorPoint = Vector2.new(1, 1),
@@ -1540,7 +1543,7 @@ function redzlib:MakeWindow(Configs)
         ZIndex = -5,
         ClipsDescendants = true
     })
-    
+
     local ParticleConfig = {
         MaxParticles = 25,
         SpawnRate = 0.08,
@@ -1554,16 +1557,16 @@ function redzlib:MakeWindow(Configs)
 
     local function CreateSlayerParticle()
         if #ActiveParticles >= ParticleConfig.MaxParticles then return end
-        
+
         local containerSize = ParticleContainer.AbsoluteSize
         local startX = math.random(10, containerSize.X - 10)
         local startY = containerSize.Y + 10
-        
+
         local size = math.random(ParticleConfig.ParticleSize.Min, ParticleConfig.ParticleSize.Max)
         local speed = math.random(ParticleConfig.ParticleSpeed.Min, ParticleConfig.ParticleSpeed.Max)
         local colors = {Color3.fromRGB(180, 0, 255), Color3.fromRGB(255, 0, 200), Color3.fromRGB(255, 0, 255)}
         local particleColor = colors[math.random(1, #colors)]
-        
+
         local Particle = Create("Frame", ParticleContainer, {
             Size = UDim2.fromOffset(size, size),
             Position = UDim2.fromOffset(startX, startY),
@@ -1571,11 +1574,11 @@ function redzlib:MakeWindow(Configs)
             BackgroundTransparency = 0.3,
             BorderSizePixel = 0
         })
-        
+
         Create("UICorner", Particle, {
             CornerRadius = UDim.new(0.5, 0)
         })
-        
+
         local Glow = Create("Frame", Particle, {
             Size = UDim2.new(1, 8, 1, 8),
             Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -1584,11 +1587,11 @@ function redzlib:MakeWindow(Configs)
             BackgroundTransparency = 0.8,
             ZIndex = -1
         })
-        
+
         Create("UICorner", Glow, {
             CornerRadius = UDim.new(0.5, 0)
         })
-        
+
         local ParticleData = {
             Frame = Particle,
             Glow = Glow,
@@ -1597,40 +1600,40 @@ function redzlib:MakeWindow(Configs)
             Direction = Vector2.new(math.random(-1, 1) * speed/3, -speed),
             OriginalColor = particleColor
         }
-        
+
         Particle.BackgroundTransparency = 1
         Glow.BackgroundTransparency = 1
         CreateTween({Particle, "BackgroundTransparency", 0.3, 0.6})
         CreateTween({Glow, "BackgroundTransparency", 0.8, 0.6})
-        
+
         table.insert(ActiveParticles, ParticleData)
     end
 
     local function UpdateSlayerParticles()
         local containerSize = ParticleContainer.AbsoluteSize
-        
+
         for i = #ActiveParticles, 1, -1 do
             local particle = ActiveParticles[i]
             local elapsed = tick() - particle.StartTime
-            if elapsed >= ParticleConfig.ParticleLifetime or 
-               particle.Frame.Position.Y.Offset < -20 then
+            if elapsed >= ParticleConfig.ParticleLifetime or
+                particle.Frame.Position.Y.Offset < -20 then
 
                 CreateTween({particle.Frame, "BackgroundTransparency", 1, 0.4})
                 CreateTween({particle.Glow, "BackgroundTransparency", 1, 0.4})
-                
+
                 task.spawn(function()
                     task.wait(0.4)
                     if particle.Frame and particle.Frame.Parent then
                         particle.Frame:Destroy()
                     end
                 end)
-                
+
                 table.remove(ActiveParticles, i)
             else
                 local currentPos = particle.Frame.Position
                 local newX = currentPos.X.Offset + particle.Direction.X * 0.016
                 local newY = currentPos.Y.Offset + particle.Direction.Y * 0.016
-                
+
                 particle.Frame.Position = UDim2.fromOffset(newX, newY)
                 local lifeRatio = elapsed / ParticleConfig.ParticleLifetime
                 if lifeRatio > 0.7 then
@@ -1652,7 +1655,7 @@ function redzlib:MakeWindow(Configs)
         UpdateSlayerParticles()
         SpawnSlayerSystem()
     end)
-    
+
     local ControlSize1, ControlSize2 = MakeDrag(Create("ImageButton", MainFrame, {
         Size = UDim2.new(0, 35, 0, 35),
         Position = MainFrame.Size,
@@ -1668,37 +1671,37 @@ function redzlib:MakeWindow(Configs)
         BackgroundTransparency = 1,
         Name = "Control Tab Size"
     }))
-    
+
     local function ControlSize()
         local Pos1, Pos2 = ControlSize1.Position, ControlSize2.Position
         ControlSize1.Position = UDim2.fromOffset(math.clamp(Pos1.X.Offset, 430, 1000), math.clamp(Pos1.Y.Offset, 200, 500))
         ControlSize2.Position = UDim2.new(0, math.clamp(Pos2.X.Offset, 135, 250), 1, 0)
-        
+
         MainScroll.Size = UDim2.new(0, ControlSize2.Position.X.Offset, 1, -TopBar.Size.Y.Offset)
         Containers.Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset)
         MainFrame.Size = ControlSize1.Position
         ParticleContainer.Size = UDim2.new(1, 0, 1, 0)
     end
-    
+
     ControlSize1:GetPropertyChangedSignal("Position"):Connect(ControlSize)
     ControlSize2:GetPropertyChangedSignal("Position"):Connect(ControlSize)
-    
+
     ConnectSave(ControlSize1, function()
         if not Minimized then
             redzlib.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
             SaveJson("Slayer library V1.json", redzlib.Save)
         end
     end)
-    
+
     ConnectSave(ControlSize2, function()
         redzlib.Save.TabSize = MainScroll.Size.X.Offset
         SaveJson("Slayer library V1.json", redzlib.Save)
     end)
-    
+
     local ButtonsFolder = Create("Folder", TopBar, {
         Name = "Buttons"
     })
-    
+
     local CloseButton = Create("ImageButton", {
         Size = UDim2.new(0, 14, 0, 14),
         Position = UDim2.new(1, -10, 0.5),
@@ -1709,38 +1712,84 @@ function redzlib:MakeWindow(Configs)
         AutoButtonColor = false,
         Name = "Close"
     })
-    
+
     local MinimizeButton = SetProps(CloseButton:Clone(), {
         Position = UDim2.new(1, -35, 0.5),
         Image = "rbxassetid://10734896206",
         Name = "Minimize"
     })
-    
+
+    local PlusButton = SetProps(CloseButton:Clone(), {
+        Position = UDim2.new(1, -60, 0.5),
+        Image = "rbxassetid://85613740372383",
+        Name = "Plus"
+    })
+
     SetChildren(ButtonsFolder, {
         CloseButton,
-        MinimizeButton
+        MinimizeButton,
+        PlusButton
     })
-    
+
     local Minimized, SaveSize, WaitClick
     local Window, FirstTab = {}, false
-    
+    local ScaleLevels = {"Small", "Medium", "Large", "Extra Large"}
+    local CurrentScaleIndex = 2
+
+    for i, v in ipairs(ScaleLevels) do
+        if v == redzlib.Save.UIScale then
+            CurrentScaleIndex = i
+            break
+        end
+    end
+
+    local ScaleValues = {
+        Small = 350,
+        Medium = 450,
+        Large = 550,
+        ["Extra Large"] = 700
+    }
+
+    local function ApplyScale(ScaleName)
+        local ScaleValue = ScaleValues[ScaleName] or 450
+        local NewScale = ViewportSize.Y / ScaleValue
+        BaseUIScale = NewScale
+        UIScale = NewScale
+        ScreenGui.Scale.Scale = NewScale
+        redzlib.Save.UIScale = ScaleName
+        SaveJson("Slayer library V1.json", redzlib.Save)
+    end
+
+    task.spawn(function()
+        ApplyScale(redzlib.Save.UIScale or "Medium")
+    end)
+
+    PlusButton.Activated:Connect(function()
+        CurrentScaleIndex = CurrentScaleIndex + 1
+        if CurrentScaleIndex > #ScaleLevels then
+            CurrentScaleIndex = 1
+        end
+        local NewScaleName = ScaleLevels[CurrentScaleIndex]
+        ApplyScale(NewScaleName)
+    end)
+
     function Window:CloseBtn()
         local Dialog = Window:Dialog({
-            Title = "Slayer Hub",  
-            Text = "Você realmente deseja fechar o script?", 
+            Title = "Slayer Hub",
+            Text = "Você realmente deseja fechar o script?",
             Options = {
-                {"Sim", function()  
+                {"Sim", function()
                     ScreenGui:Destroy()
                 end},
-                {"Não"} 
+                {"Não"}
             }
         })
     end
 
-    function Window:MinimizeBtn()  
+    function Window:MinimizeBtn()
         if WaitClick then return end
         WaitClick = true
-        
+
         if Minimized then
             MinimizeButton.Image = "rbxassetid://10734896206"
             CreateTween({MainFrame, "Size", SaveSize, 0.25, true})
@@ -1755,14 +1804,14 @@ function redzlib:MakeWindow(Configs)
             CreateTween({MainFrame, "Size", UDim2.fromOffset(MainFrame.Size.X.Offset, 28), 0.25, true})
             Minimized = true
         end
-        
+
         WaitClick = false
     end
-    
+
     function Window:Minimize()
         MainFrame.Visible = not MainFrame.Visible
     end
-    
+
     function Window:AddMinimizeButton(Configs)
         local Button = MakeDrag(Create("ImageButton", ScreenGui, {
             Size = UDim2.fromOffset(35, 35),
@@ -1771,7 +1820,7 @@ function redzlib:MakeWindow(Configs)
             BackgroundColor3 = Theme["Color Hub 2"],
             AutoButtonColor = false
         }))
-        
+
         local Stroke, Corner
         if Configs.Corner then
             Corner = Make("Corner", Button)
@@ -1781,17 +1830,17 @@ function redzlib:MakeWindow(Configs)
             Stroke = Make("Stroke", Button)
             SetProps(Stroke, Configs.Corner)
         end
-        
+
         SetProps(Button, Configs.Button)
         Button.Activated:Connect(Window.Minimize)
-        
+
         return {
             Stroke = Stroke,
             Corner = Corner,
             Button = Button
         }
     end
-    
+
     function Window:Set(Val1, Val2)
         if type(Val1) == "string" and type(Val2) == "string" then
             Title.Text = Val1
@@ -1800,17 +1849,17 @@ function redzlib:MakeWindow(Configs)
             Title.Text = Val1
         end
     end
-    
+
     function Window:Dialog(Configs)
         if MainFrame:FindFirstChild("Dialog") then return end
         if Minimized then
             Window:MinimizeBtn()
         end
-        
+
         local DTitle = Configs[1] or Configs.Title or "Dialog"
         local DText = Configs[2] or Configs.Text or "This is a Dialog"
         local DOptions = Configs[3] or Configs.Options or {}
-        
+
         local Frame = Create("Frame", {
             Active = true,
             Size = UDim2.fromOffset(250 * 1.08, 150 * 1.08),
@@ -1841,8 +1890,8 @@ function redzlib:MakeWindow(Configs)
                 TextWrapped = true,
                 RichText = true
             }), "DarkText")
-        })Make("Gradient", Frame, {Rotation = 270})Make("Corner", Frame, UDim.new(0, 25))Make("Stroke", Frame)
-        
+        }) Make("Gradient", Frame, {Rotation = 270}) Make("Corner", Frame, UDim.new(0, 25)) Make("Stroke", Frame)
+
         local ButtonsHolder = Create("Frame", Frame, {
             Size = UDim2.fromScale(1, 0.35),
             Position = UDim2.fromScale(0, 1),
@@ -1857,7 +1906,7 @@ function redzlib:MakeWindow(Configs)
                 HorizontalAlignment = "Center"
             })
         })
-        
+
         local Screen = InsertTheme(Create("Frame", MainFrame, {
             BackgroundTransparency = 0.5,
             Active = true,
@@ -1865,18 +1914,18 @@ function redzlib:MakeWindow(Configs)
             Size = UDim2.new(1, 0, 1, 0),
             Name = "Dialog"
         }), "Frame")
-        
+
         Make("Corner", Screen, UDim.new(0, 25))
         Frame.Parent = Screen
         CreateTween({Frame, "Size", UDim2.fromOffset(250, 150), 0.2})
         CreateTween({Frame, "Transparency", 0, 0.15})
         CreateTween({Screen, "Transparency", 0.5, 0.15})
-        
+
         local ButtonCount, Dialog = 1, {}
         function Dialog:Button(Configs)
             local Name = Configs[1] or Configs.Name or Configs.Title or ""
-            local Callback = Configs[2] or Configs.Callback or function()end
-            
+            local Callback = Configs[2] or Configs.Callback or function() end
+
             ButtonCount = ButtonCount + 1
             local Button = Make("Button", ButtonsHolder)
             SetProps(Button, {
@@ -1886,8 +1935,8 @@ function redzlib:MakeWindow(Configs)
                 TextSize = 12,
                 RichText = true
             })
-            
-            for _,Button in pairs(ButtonsHolder:GetChildren()) do
+
+            for _, Button in pairs(ButtonsHolder:GetChildren()) do
                 if Button:IsA("TextButton") then
                     Button.Size = UDim2.new(1 / ButtonCount, -(((ButtonCount - 1) * 20) / ButtonCount), 0, 32)
                 end
@@ -1901,39 +1950,39 @@ function redzlib:MakeWindow(Configs)
             CreateTween({Frame, "Transparency", 1, 0.15, true})
             Screen:Destroy()
         end
-        table.foreach(DOptions, function(_,Button)
+        table.foreach(DOptions, function(_, Button)
             Dialog:Button(Button)
         end)
         return Dialog
     end
-    
+
     function Window:SelectTab(TabSelect)
         if type(TabSelect) == "number" then
             redzlib.Tabs[TabSelect].func:Enable()
         else
-            for _,Tab in pairs(redzlib.Tabs) do
+            for _, Tab in pairs(redzlib.Tabs) do
                 if Tab.Cont == TabSelect.Cont then
                     Tab.func:Enable()
                 end
             end
         end
     end
-    
+
     local ContainerList = {}
     function Window:MakeTab(paste, Configs)
         if type(paste) == "table" then Configs = paste end
         local TName = Configs[1] or Configs.Title or "Tab!"
         local TIcon = Configs[2] or Configs.Icon or ""
-        
+
         TIcon = redzlib:GetIcon(TIcon)
         if not TIcon:find("rbxassetid://") or TIcon:gsub("rbxassetid://", ""):len() < 6 then
             TIcon = false
         end
-        
+
         local TabSelect = Make("Button", MainScroll, {
             Size = UDim2.new(1, 0, 0, 24)
         })
-        
+
         local LabelTitle = InsertTheme(Create("TextLabel", TabSelect, {
             Size = UDim2.new(1, TIcon and -25 or -15, 1),
             Position = UDim2.fromOffset(TIcon and 25 or 15),
@@ -1947,7 +1996,7 @@ function redzlib:MakeWindow(Configs)
             TextTruncate = "AtEnd",
             RichText = true
         }), "Text")
-        
+
         local LabelIcon = InsertTheme(Create("ImageLabel", TabSelect, {
             Position = UDim2.new(0, 8, 0.5),
             Size = UDim2.new(0, 13, 0, 13),
@@ -1957,15 +2006,15 @@ function redzlib:MakeWindow(Configs)
             ImageColor3 = Theme["Color Text"],
             ImageTransparency = (FirstTab and 0.3) or 0
         }), "Text")
-        
+
         local Selected = InsertTheme(Create("Frame", TabSelect, {
             Size = FirstTab and UDim2.new(0, 4, 0, 4) or UDim2.new(0, 4, 0, 13),
             Position = UDim2.new(0, 1, 0.5),
             AnchorPoint = Vector2.new(0, 0.5),
             BackgroundColor3 = Theme["Color Theme"],
             BackgroundTransparency = FirstTab and 1 or 0
-        }), "Theme")Make("Corner", Selected, UDim.new(0.5, 0))
-        
+        }), "Theme") Make("Corner", Selected, UDim.new(0.5, 0))
+
         local Container = InsertTheme(Create("ScrollingFrame", {
             Size = UDim2.new(1, 0, 1, 0),
             Position = UDim2.new(0, 0, 1),
@@ -1989,21 +2038,21 @@ function redzlib:MakeWindow(Configs)
                 Padding = UDim.new(0, 5)
             })
         }), "ScrollBar")
-        
+
         table.insert(ContainerList, Container)
-        
+
         if not FirstTab then Container.Parent = Containers end
-        
+
         local function Tabs()
             if Container.Parent then return end
-            for _,Frame in pairs(ContainerList) do
+            for _, Frame in pairs(ContainerList) do
                 if Frame:IsA("ScrollingFrame") and Frame ~= Container then
                     Frame.Parent = nil
                 end
             end
             Container.Parent = Containers
             Container.Size = UDim2.new(1, 0, 1, 150)
-            table.foreach(redzlib.Tabs, function(_,Tab)
+            table.foreach(redzlib.Tabs, function(_, Tab)
                 if Tab.Cont ~= Container then
                     Tab.func:Disable()
                 end
@@ -2015,12 +2064,12 @@ function redzlib:MakeWindow(Configs)
             CreateTween({Selected, "BackgroundTransparency", 0, 0.35})
         end
         TabSelect.Activated:Connect(Tabs)
-        
+
         FirstTab = true
         local Tab = {}
         table.insert(redzlib.Tabs, {TabInfo = {Name = TName, Icon = TIcon}, func = Tab, Cont = Container})
         Tab.Cont = Container
-        
+
         function Tab:Disable()
             Container.Parent = nil
             CreateTween({LabelTitle, "TextTransparency", 0.3, 0.35})
@@ -2036,16 +2085,16 @@ function redzlib:MakeWindow(Configs)
             Funcs:ToggleParent(Container, Bool, Containers)
         end
         function Tab:Destroy() TabSelect:Destroy() Container:Destroy() end
-        
+
         function Tab:AddSection(Configs)
             local SectionName = type(Configs) == "string" and Configs or Configs[1] or Configs.Name or Configs.Title or Configs.Section
-            
+
             local SectionFrame = Create("Frame", Container, {
                 Size = UDim2.new(1, 0, 0, 20),
                 BackgroundTransparency = 1,
                 Name = "Option"
             })
-            
+
             local SectionLabel = InsertTheme(Create("TextLabel", SectionFrame, {
                 Font = Enum.Font.Gotham,
                 Text = SectionName,
@@ -2058,7 +2107,7 @@ function redzlib:MakeWindow(Configs)
                 TextXAlignment = "Left",
                 RichText = true
             }), "Text")
-            
+
             local Section = {}
             table.insert(redzlib.Options, {type = "Section", Name = SectionName, func = Section})
             function Section:Visible(Bool)
@@ -2075,13 +2124,13 @@ function redzlib:MakeWindow(Configs)
             end
             return Section
         end
-        
+
         function Tab:AddParagraph(Configs)
             local PName = Configs[1] or Configs.Title or "Paragraph"
             local PDesc = Configs[2] or Configs.Text or ""
-            
+
             local Frame, LabelFunc = ButtonFrame(Container, PName, PDesc, UDim2.new(1, -20))
-            
+
             local Paragraph = {}
             function Paragraph:Visible(...) Funcs:ToggleVisible(Frame, ...) end
             function Paragraph:Destroy() Frame:Destroy() end
@@ -2101,14 +2150,14 @@ function redzlib:MakeWindow(Configs)
             end
             return Paragraph
         end
-        
+
         function Tab:AddButton(Configs)
             local BName = Configs[1] or Configs.Name or Configs.Title or "Button!"
             local BDescription = Configs.Desc or Configs.Description or ""
             local Callback = Funcs:GetCallback(Configs, 2)
-            
+
             local FButton, LabelFunc = ButtonFrame(Container, BName, BDescription, UDim2.new(1, -20))
-            
+
             local ButtonIcon = Create("ImageLabel", FButton, {
                 Size = UDim2.new(0, 14, 0, 14),
                 Position = UDim2.new(1, -10, 0.5),
@@ -2117,11 +2166,11 @@ function redzlib:MakeWindow(Configs)
                 Image = "rbxassetid://10709791437",
                 ImageColor3 = Theme["Color Text"]
             })
-            
+
             FButton.Activated:Connect(function()
                 Funcs:FireCallback(Callback)
             end)
-            
+
             local Button = {}
             function Button:Visible(...) Funcs:ToggleVisible(FButton, ...) end
             function Button:Destroy() FButton:Destroy() end
@@ -2138,7 +2187,7 @@ function redzlib:MakeWindow(Configs)
             end
             return Button
         end
-        
+
         function Tab:AddToggle(Configs)
             local TName = Configs[1] or Configs.Name or Configs.Title or "Toggle"
             local TDesc = Configs.Desc or Configs.Description or ""
@@ -2146,36 +2195,36 @@ function redzlib:MakeWindow(Configs)
             local Flag = Configs[4] or Configs.Flag or false
             local Default = Configs[2] or Configs.Default or false
             if CheckFlag(Flag) then Default = GetFlag(Flag) end
-            
+
             local Button, LabelFunc = ButtonFrame(Container, TName, TDesc, UDim2.new(1, -38))
-            
+
             local ToggleHolder = InsertTheme(Create("Frame", Button, {
                 Size = UDim2.new(0, 35, 0, 18),
                 Position = UDim2.new(1, -10, 0.5),
                 AnchorPoint = Vector2.new(1, 0.5),
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
                 BackgroundTransparency = 0.4
-            }), "Frame")Make("Stroke", ToggleHolder, {Color = Theme["Color Stroke"]})Make("Corner", ToggleHolder, UDim.new(0.5, 0))
-            
+            }), "Frame") Make("Stroke", ToggleHolder, {Color = Theme["Color Stroke"]}) Make("Corner", ToggleHolder, UDim.new(0.5, 0))
+
             local Slider = Create("Frame", ToggleHolder, {
                 BackgroundTransparency = 1,
                 Size = UDim2.new(0.8, 0, 0.8, 0),
                 Position = UDim2.new(0.5, 0, 0.5, 0),
                 AnchorPoint = Vector2.new(0.5, 0.5)
             })
-            
+
             local Toggle = InsertTheme(Create("Frame", Slider, {
                 Size = UDim2.new(0, 12, 0, 12),
                 Position = UDim2.new(0, 0, 0.5),
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundColor3 = Theme["Color Theme"],
                 BackgroundTransparency = 0.8
-            }), "Theme")Make("Stroke", Toggle, {Color = Theme["Color Theme"]})Make("Corner", Toggle, UDim.new(0.5, 0))
-            
+            }), "Theme") Make("Stroke", Toggle, {Color = Theme["Color Theme"]}) Make("Corner", Toggle, UDim.new(0.5, 0))
+
             local WaitClick
             local function SetToggle(Val)
                 if WaitClick then return end
-                
+
                 WaitClick, Default = true, Val
                 SetFlag(Flag, Default)
                 Funcs:FireCallback(Callback, Default)
@@ -2189,12 +2238,12 @@ function redzlib:MakeWindow(Configs)
                     CreateTween({Toggle, "AnchorPoint", Vector2.new(0, 0.5), 0.25})
                 end
                 WaitClick = false
-            end;task.spawn(SetToggle, Default)
-            
+            end; task.spawn(SetToggle, Default)
+
             Button.Activated:Connect(function()
                 SetToggle(not Default)
             end)
-            
+
             local Toggle = {}
             function Toggle:Visible(...) Funcs:ToggleVisible(Button, ...) end
             function Toggle:Destroy() Button:Destroy() end
@@ -2216,7 +2265,7 @@ function redzlib:MakeWindow(Configs)
             end
             return Toggle
         end
-        
+
         function Tab:AddDropdown(Configs)
             local DName = Configs[1] or Configs.Name or Configs.Title or "Dropdown"
             local DDesc = Configs.Desc or Configs.Description or ""
@@ -2225,17 +2274,17 @@ function redzlib:MakeWindow(Configs)
             local Flag = Configs[5] or Configs.Flag or false
             local DMultiSelect = Configs.MultiSelect or false
             local Callback = Funcs:GetCallback(Configs, 4)
-            
+
             local Button, LabelFunc = ButtonFrame(Container, DName, DDesc, UDim2.new(1, -180))
-            
+
             local SelectedFrame = InsertTheme(Create("Frame", Button, {
                 Size = UDim2.new(0, 150, 0, 18),
                 Position = UDim2.new(1, -10, 0.5),
                 AnchorPoint = Vector2.new(1, 0.5),
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
                 BackgroundTransparency = 0.4
-            }), "Frame")Make("Stroke", SelectedFrame, {Color = Theme["Color Stroke"]})Make("Corner", SelectedFrame, UDim.new(0, 25))
-            
+            }), "Frame") Make("Stroke", SelectedFrame, {Color = Theme["Color Stroke"]}) Make("Corner", SelectedFrame, UDim.new(0, 25))
+
             local ActiveLabel = InsertTheme(Create("TextLabel", SelectedFrame, {
                 Size = UDim2.new(0.85, 0, 0.85, 0),
                 AnchorPoint = Vector2.new(0.5, 0.5),
@@ -2247,7 +2296,7 @@ function redzlib:MakeWindow(Configs)
                 Text = "...",
                 RichText = true
             }), "Text")
-            
+
             local Arrow = Create("ImageLabel", SelectedFrame, {
                 Size = UDim2.new(0, 15, 0, 15),
                 Position = UDim2.new(0, -5, 0.5),
@@ -2256,7 +2305,7 @@ function redzlib:MakeWindow(Configs)
                 ImageColor3 = Theme["Color Text"],
                 BackgroundTransparency = 1
             })
-            
+
             local NoClickFrame = Create("TextButton", DropdownHolder, {
                 Name = "AntiClick",
                 Size = UDim2.new(1, 0, 1, 0),
@@ -2264,7 +2313,7 @@ function redzlib:MakeWindow(Configs)
                 Visible = false,
                 Text = ""
             })
-            
+
             local DropFrame = Create("Frame", NoClickFrame, {
                 Size = UDim2.new(SelectedFrame.Size.X, 0, 0),
                 BackgroundTransparency = 0.2,
@@ -2273,8 +2322,8 @@ function redzlib:MakeWindow(Configs)
                 Name = "DropdownFrame",
                 ClipsDescendants = true,
                 Active = true
-            })Make("Stroke", DropFrame, {Color = Theme["Color Stroke"]})Make("Corner", DropFrame, UDim.new(0, 25))Make("Gradient", DropFrame, {Rotation = 60})
-            
+            }) Make("Stroke", DropFrame, {Color = Theme["Color Stroke"]}) Make("Corner", DropFrame, UDim.new(0, 25)) Make("Gradient", DropFrame, {Rotation = 60})
+
             local ScrollFrame = InsertTheme(Create("ScrollingFrame", DropFrame, {
                 ScrollBarImageColor3 = Theme["Color Theme"],
                 Size = UDim2.new(1, 0, 1, 0),
@@ -2295,8 +2344,8 @@ function redzlib:MakeWindow(Configs)
                     Padding = UDim.new(0, 4)
                 })
             }), "ScrollBar")
-            
-            local ScrollSize, WaitClick = 5
+
+            local ScrollSize, WaitClick = 5, false
             local function Disable()
                 WaitClick = true
                 CreateTween({Arrow, "Rotation", 0, 0.2})
@@ -2306,14 +2355,14 @@ function redzlib:MakeWindow(Configs)
                 NoClickFrame.Visible = false
                 WaitClick = false
             end
-            
+
             local function GetFrameSize()
                 return UDim2.fromOffset(152, ScrollSize)
             end
-            
+
             local function CalculateSize()
                 local Count = 0
-                for _,Frame in pairs(ScrollFrame:GetChildren()) do
+                for _, Frame in pairs(ScrollFrame:GetChildren()) do
                     if Frame:IsA("Frame") or Frame.Name == "Option" then
                         Count = Count + 1
                     end
@@ -2324,7 +2373,7 @@ function redzlib:MakeWindow(Configs)
                     CreateTween({DropFrame, "Size", GetFrameSize(), 0.2, true})
                 end
             end
-            
+
             local function Minimize()
                 if WaitClick then return end
                 WaitClick = true
@@ -2341,27 +2390,25 @@ function redzlib:MakeWindow(Configs)
                 end
                 WaitClick = false
             end
-            
+
             local function CalculatePos()
                 local FramePos = SelectedFrame.AbsolutePosition
                 local ScreenSize = ScreenGui.AbsoluteSize
                 local ClampX = math.clamp((FramePos.X / UIScale), 0, ScreenSize.X / UIScale - DropFrame.Size.X.Offset)
-                local DropHeight = DropFrame.Size.Y.Offset
-                local ClampY = (FramePos.Y / UIScale) + SelectedFrame.Size.Y.Offset + 2
-                if ClampY + DropHeight > ScreenSize.Y / UIScale then
-                    ClampY = (FramePos.Y / UIScale) - DropHeight - 2
-                end
+                local ClampY = math.clamp((FramePos.Y / UIScale), 0, ScreenSize.Y / UIScale)
+
                 local NewPos = UDim2.fromOffset(ClampX, ClampY)
-                DropFrame.AnchorPoint = Vector2.new(0, 0)
+                local AnchorPoint = FramePos.Y > ScreenSize.Y / 1.4 and 1 or ScrollSize > 80 and 0.5 or 0
+                DropFrame.AnchorPoint = Vector2.new(0, AnchorPoint)
                 CreateTween({DropFrame, "Position", NewPos, 0.1})
             end
-            
+
             local AddNewOptions, GetOptions, AddOption, RemoveOption, Selected do
                 local Default = type(OpDefault) ~= "table" and {OpDefault} or OpDefault
                 local MultiSelect = DMultiSelect
                 local Options = {}
                 Selected = MultiSelect and {} or CheckFlag(Flag) and GetFlag(Flag) or Default[1]
-                
+
                 if MultiSelect then
                     for index, Value in pairs(CheckFlag(Flag) and GetFlag(Flag) or Default) do
                         if type(index) == "string" and (DOptions[index] or table.find(DOptions, index)) then
@@ -2371,12 +2418,12 @@ function redzlib:MakeWindow(Configs)
                         end
                     end
                 end
-                
+
                 local function CallbackSelected()
                     SetFlag(Flag, MultiSelect and Selected or tostring(Selected))
                     Funcs:FireCallback(Callback, Selected)
                 end
-                
+
                 local function UpdateLabel()
                     if MultiSelect then
                         local list = {}
@@ -2390,17 +2437,17 @@ function redzlib:MakeWindow(Configs)
                         ActiveLabel.Text = tostring(Selected or "...")
                     end
                 end
-                
+
                 local function UpdateSelected()
                     if MultiSelect then
-                        for _,v in pairs(Options) do
+                        for _, v in pairs(Options) do
                             local nodes, Stats = v.nodes, v.Stats
                             CreateTween({nodes[2], "BackgroundTransparency", Stats and 0 or 0.8, 0.35})
                             CreateTween({nodes[2], "Size", Stats and UDim2.fromOffset(4, 12) or UDim2.fromOffset(4, 4), 0.35})
                             CreateTween({nodes[3], "TextTransparency", Stats and 0 or 0.4, 0.35})
                         end
                     else
-                        for _,v in pairs(Options) do
+                        for _, v in pairs(Options) do
                             local Slt = v.Value == Selected
                             local nodes = v.nodes
                             CreateTween({nodes[2], "BackgroundTransparency", Slt and 0 or 1, 0.35})
@@ -2410,26 +2457,26 @@ function redzlib:MakeWindow(Configs)
                     end
                     UpdateLabel()
                 end
-                
+
                 local function Select(Option)
                     if MultiSelect then
                         Option.Stats = not Option.Stats
                         Option.LastCB = tick()
-                        
+
                         Selected[Option.Name] = Option.Stats
                         CallbackSelected()
                     else
                         Option.LastCB = tick()
-                        
+
                         Selected = Option.Value
                         CallbackSelected()
                     end
                     UpdateSelected()
                 end
-                
+
                 AddOption = function(index, Value)
                     local Name = tostring(type(index) == "string" and index or Value)
-                    
+
                     if Options[Name] then return end
                     Options[Name] = {
                         index = index,
@@ -2438,28 +2485,28 @@ function redzlib:MakeWindow(Configs)
                         Stats = false,
                         LastCB = 0
                     }
-                    
+
                     if MultiSelect then
                         local Stats = Selected[Name]
                         Selected[Name] = Stats or false
                         Options[Name].Stats = Stats
                     end
-                    
+
                     local Button = Make("Button", ScrollFrame, {
                         Name = "Option",
                         Size = UDim2.new(1, 0, 0, 21),
                         Position = UDim2.new(0, 0, 0.5),
                         AnchorPoint = Vector2.new(0, 0.5)
                     })
-                    
+
                     local IsSelected = InsertTheme(Create("Frame", Button, {
                         Position = UDim2.new(0, 1, 0.5),
                         Size = UDim2.new(0, 4, 0, 4),
                         BackgroundColor3 = Theme["Color Theme"],
                         BackgroundTransparency = 1,
                         AnchorPoint = Vector2.new(0, 0.5)
-                    }), "Theme")Make("Corner", IsSelected, UDim.new(0.5, 0))
-                    
+                    }), "Theme") Make("Corner", IsSelected, UDim.new(0.5, 0))
+
                     local OptioneName = InsertTheme(Create("TextLabel", Button, {
                         Size = UDim2.new(1, 0, 1),
                         Position = UDim2.new(0, 10),
@@ -2471,14 +2518,14 @@ function redzlib:MakeWindow(Configs)
                         TextTransparency = 0.4,
                         RichText = true
                     }), "Text")
-                    
+
                     Button.Activated:Connect(function()
                         Select(Options[Name])
                     end)
-                    
+
                     Options[Name].nodes = {Button, IsSelected, OptioneName}
                 end
-                
+
                 RemoveOption = function(index, Value)
                     local Name = tostring(type(index) == "string" and index or Value)
                     if Options[Name] then
@@ -2488,11 +2535,11 @@ function redzlib:MakeWindow(Configs)
                         Options[Name] = nil
                     end
                 end
-                
+
                 GetOptions = function()
                     return Options
                 end
-                
+
                 AddNewOptions = function(List, Clear)
                     if Clear then
                         table.foreach(Options, RemoveOption)
@@ -2501,37 +2548,37 @@ function redzlib:MakeWindow(Configs)
                     CallbackSelected()
                     UpdateSelected()
                 end
-                
+
                 table.foreach(DOptions, AddOption)
                 CallbackSelected()
                 UpdateSelected()
             end
-            
+
             Button.Activated:Connect(Minimize)
             NoClickFrame.MouseButton1Down:Connect(Disable)
             NoClickFrame.MouseButton1Click:Connect(Disable)
             MainFrame:GetPropertyChangedSignal("Visible"):Connect(Disable)
             SelectedFrame:GetPropertyChangedSignal("AbsolutePosition"):Connect(CalculatePos)
-            
+
             Button.Activated:Connect(CalculateSize)
             ScrollFrame.ChildAdded:Connect(CalculateSize)
             ScrollFrame.ChildRemoved:Connect(CalculateSize)
             CalculatePos()
             CalculateSize()
-            
+
             local Dropdown = {}
             function Dropdown:Visible(...) Funcs:ToggleVisible(Button, ...) end
             function Dropdown:Destroy() Button:Destroy() end
             function Dropdown:Callback(...) Funcs:InsertCallback(Callback, ...)(Selected) end
-            
+
             function Dropdown:Add(...)
                 local NewOptions = {...}
                 if type(NewOptions[1]) == "table" then
-                    table.foreach(Option, function(_,Name)
+                    table.foreach(Option, function(_, Name)
                         AddOption(Name)
                     end)
                 else
-                    table.foreach(NewOptions, function(_,Name)
+                    table.foreach(NewOptions, function(_, Name)
                         AddOption(Name)
                     end)
                 end
@@ -2545,13 +2592,13 @@ function redzlib:MakeWindow(Configs)
             end
             function Dropdown:Select(Option)
                 if type(Option) == "string" then
-                    for _,Val in pairs(Options) do
+                    for _, Val in pairs(Options) do
                         if Val.Name == Option then
                             Val.Active()
                         end
                     end
                 elseif type(Option) == "number" then
-                    for ind,Val in pairs(Options) do
+                    for ind, Val in pairs(Options) do
                         if ind == Option then
                             Val.Active()
                         end
@@ -2596,9 +2643,9 @@ function redzlib:MakeWindow(Configs)
             local Default = Configs[5] or Configs.Default or 25
             if CheckFlag(Flag) then Default = GetFlag(Flag) end
             Min, Max = Min / Increase, Max / Increase
-            
+
             local Button, LabelFunc = ButtonFrame(Container, SName, SDesc, UDim2.new(1, -180))
-            
+
             local SliderHolder = Create("TextButton", Button, {
                 Size = UDim2.new(0.45, 0, 1),
                 Position = UDim2.new(1),
@@ -2607,30 +2654,30 @@ function redzlib:MakeWindow(Configs)
                 Text = "",
                 BackgroundTransparency = 1
             })
-            
+
             local SliderBar = InsertTheme(Create("Frame", SliderHolder, {
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
                 BackgroundTransparency = 0.4,
                 Size = UDim2.new(1, -20, 0, 6),
                 Position = UDim2.new(0.5, 0, 0.5),
                 AnchorPoint = Vector2.new(0.5, 0.5)
-            }), "Frame")Make("Stroke", SliderBar, {Color = Theme["Color Stroke"]})Make("Corner", SliderBar, UDim.new(0, 25))
-            
+            }), "Frame") Make("Stroke", SliderBar, {Color = Theme["Color Stroke"]}) Make("Corner", SliderBar, UDim.new(0, 25))
+
             local Indicator = InsertTheme(Create("Frame", SliderBar, {
                 BackgroundColor3 = Theme["Color Theme"],
                 Size = UDim2.fromScale(0.3, 1),
                 BorderSizePixel = 0,
                 BackgroundTransparency = 0
-            }), "Theme")Make("Stroke", Indicator, {Color = Theme["Color Theme"]})Make("Corner", Indicator, UDim.new(0, 25))
-            
+            }), "Theme") Make("Stroke", Indicator, {Color = Theme["Color Theme"]}) Make("Corner", Indicator, UDim.new(0, 25))
+
             local SliderIcon = Create("Frame", SliderBar, {
                 Size = UDim2.new(0, 6, 0, 12),
                 BackgroundColor3 = Theme["Color Theme"],
                 Position = UDim2.fromScale(0.3, 0.5),
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 BackgroundTransparency = 0.2
-            })Make("Stroke", SliderIcon, {Color = Theme["Color Theme"]})Make("Corner", SliderIcon, UDim.new(0, 25))
-            
+            }) Make("Stroke", SliderIcon, {Color = Theme["Color Theme"]}) Make("Corner", SliderIcon, UDim.new(0, 25))
+
             local LabelVal = InsertTheme(Create("TextLabel", SliderHolder, {
                 Size = UDim2.new(0, 14, 0, 14),
                 AnchorPoint = Vector2.new(1, 0.5),
@@ -2642,37 +2689,37 @@ function redzlib:MakeWindow(Configs)
                 TextSize = 12,
                 RichText = true
             }), "Text")
-            
+
             local UIScale = Create("UIScale", LabelVal)
-            
+
             local BaseMousePos = Create("Frame", SliderBar, {
                 Position = UDim2.new(0, 0, 0.5, 0),
                 Visible = false
             })
-            
+
             local function UpdateLabel(NewValue)
                 local Number = tonumber(NewValue * Increase)
                 Number = math.floor(Number * 100) / 100
-                
+
                 Default, LabelVal.Text = Number, tostring(Number)
                 Funcs:FireCallback(Callback, Default)
             end
-            
+
             local function ControlPos()
                 local MousePos = Player:GetMouse()
                 local APos = MousePos.X - BaseMousePos.AbsolutePosition.X
                 local ConfigureDpiPos = APos / SliderBar.AbsoluteSize.X
-                
+
                 SliderIcon.Position = UDim2.new(math.clamp(ConfigureDpiPos, 0, 1), 0, 0.5, 0)
             end
-            
+
             local function UpdateValues()
                 Indicator.Size = UDim2.new(SliderIcon.Position.X.Scale, 0, 1, 0)
                 local SliderPos = SliderIcon.Position.X.Scale
                 local NewValue = math.floor(((SliderPos * Max) / Max) * (Max - Min) + Min)
                 UpdateLabel(NewValue)
             end
-            
+
             SliderHolder.MouseButton1Down:Connect(function()
                 CreateTween({SliderIcon, "Transparency", 0, 0.3})
                 Container.ScrollingEnabled = false
@@ -2683,7 +2730,7 @@ function redzlib:MakeWindow(Configs)
                 Container.ScrollingEnabled = true
                 SetFlag(Flag, Default)
             end)
-            
+
             LabelVal:GetPropertyChangedSignal("Text"):Connect(function()
                 UIScale.Scale = 0.3
                 CreateTween({UIScale, "Scale", 1.2, 0.1})
@@ -2691,20 +2738,20 @@ function redzlib:MakeWindow(Configs)
                 CreateTween({UIScale, "Scale", 1, 0.2})
                 CreateTween({LabelVal, "Rotation", 0, 0.1})
             end)
-            
+
             function SetSlider(NewValue)
                 if type(NewValue) ~= "number" then return end
-                
+
                 local Min, Max = Min * Increase, Max * Increase
-                
+
                 local SliderPos = (NewValue - Min) / (Max - Min)
-                
+
                 SetFlag(Flag, NewValue)
-                CreateTween({ SliderIcon, "Position", UDim2.fromScale(math.clamp(SliderPos, 0, 1), 0.5), 0.3, true })
-            end;SetSlider(Default)
-            
-            SliderIcon:GetPropertyChangedSignal("Position"):Connect(UpdateValues)UpdateValues()
-            
+                CreateTween({SliderIcon, "Position", UDim2.fromScale(math.clamp(SliderPos, 0, 1), 0.5), 0.3, true})
+            end; SetSlider(Default)
+
+            SliderIcon:GetPropertyChangedSignal("Position"):Connect(UpdateValues) UpdateValues()
+
             local Slider = {}
             function Slider:Set(NewVal1, NewVal2)
                 if NewVal1 and NewVal2 then
@@ -2723,29 +2770,29 @@ function redzlib:MakeWindow(Configs)
             function Slider:Destroy() Button:Destroy() end
             return Slider
         end
-        
+
         function Tab:AddTextBox(Configs)
             local TName = Configs[1] or Configs.Name or Configs.Title or ""
             local TDesc = Configs.Desc or Configs.Description or ""
             local TDefault = Configs[2] or Configs.Default or ""
             local TPlaceholderText = Configs[5] or Configs.PlaceholderText or ""
-            local TClearText = Configs[3] or Configs.ClearText or ""
+            local TClearText = Configs[3] or Configs.ClearText or false
             local Callback = Funcs:GetCallback(Configs, 4)
-            
-            if type(TDefault) ~= "string" or TDefault:gsub(" ", ""):len() < 1 then
+
+            if type(TDefault) ~= "string" then
                 TDefault = false
             end
-            
+
             local Button, LabelFunc = ButtonFrame(Container, TName, TDesc, UDim2.new(1, -38))
-            
+
             local SelectedFrame = InsertTheme(Create("Frame", Button, {
                 Size = UDim2.new(0, 150, 0, 18),
                 Position = UDim2.new(1, -10, 0.5),
                 AnchorPoint = Vector2.new(1, 0.5),
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
                 BackgroundTransparency = 0.4
-            }), "Frame")Make("Stroke", SelectedFrame, {Color = Theme["Color Stroke"]})Make("Corner", SelectedFrame, UDim.new(0, 25))
-            
+            }), "Frame") Make("Stroke", SelectedFrame, {Color = Theme["Color Stroke"]}) Make("Corner", SelectedFrame, UDim.new(0, 25))
+
             local TextBoxInput = InsertTheme(Create("TextBox", SelectedFrame, {
                 Size = UDim2.new(0.85, 0, 0.85, 0),
                 AnchorPoint = Vector2.new(0.5, 0.5),
@@ -2759,7 +2806,7 @@ function redzlib:MakeWindow(Configs)
                 Text = tostring(TDefault),
                 RichText = true
             }), "Text")
-            
+
             local Pencil = Create("ImageLabel", SelectedFrame, {
                 Size = UDim2.new(0, 12, 0, 12),
                 Position = UDim2.new(0, -5, 0.5),
@@ -2768,7 +2815,7 @@ function redzlib:MakeWindow(Configs)
                 ImageColor3 = Theme["Color Text"],
                 BackgroundTransparency = 1
             })
-            
+
             local TextBox = {}
             local function Input()
                 local Text = TextBoxInput.Text
@@ -2778,22 +2825,22 @@ function redzlib:MakeWindow(Configs)
                     TextBoxInput.Text = Text
                 end
             end
-            
-            TextBoxInput.FocusLost:Connect(Input)Input()
-            
+
+            TextBoxInput.FocusLost:Connect(Input) Input()
+
             TextBoxInput.FocusLost:Connect(function()
                 CreateTween({Pencil, "ImageColor3", Theme["Color Text"], 0.2})
             end)
             TextBoxInput.Focused:Connect(function()
                 CreateTween({Pencil, "ImageColor3", Theme["Color Theme"], 0.2})
             end)
-            
+
             TextBox.OnChanging = false
             function TextBox:Visible(...) Funcs:ToggleVisible(Button, ...) end
             function TextBox:Destroy() Button:Destroy() end
             return TextBox
         end
-        
+
         function Tab:AddDiscordInvite(Configs)
             local Title = Configs[1] or Configs.Name or Configs.Title or "Discord"
             local Desc = Configs.Desc or Configs.Description or ""
@@ -2904,7 +2951,7 @@ function redzlib:MakeWindow(Configs)
 
         return Tab
     end
-    
+
     CloseButton.Activated:Connect(Window.CloseBtn)
     MinimizeButton.Activated:Connect(Window.MinimizeBtn)
     return Window
